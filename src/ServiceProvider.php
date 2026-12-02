@@ -22,6 +22,15 @@ class ServiceProvider extends AddonServiceProvider
     // automatiquement par Statamic. Les textes par défaut sont dans lang/<langue>/messages.php
     // (namespace « statamic-cookie-consent », enregistré par Statamic).
 
+    public function register()
+    {
+        parent::register();
+
+        // Données nécessaires déclarées par d'autres addons (voir Necessary). Enregistré ici,
+        // avant tout boot : un addon peut déclarer les siennes quel que soit l'ordre de chargement.
+        $this->app->singleton(Necessary::class);
+    }
+
     public function bootAddon()
     {
         $this->mergeConfigFrom(__DIR__.'/../config/cookie-consent.php', 'foorintodev-cookie-consent');

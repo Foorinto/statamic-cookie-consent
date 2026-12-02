@@ -193,6 +193,26 @@ navigateur signale ensuite depuis les pages du site (`statamic.*`, `remember_web
 garde sa propre liste : la compléter après une mise à jour. Pour couper la détection :
 `COOKIE_CONSENT_DETECTION=false`.
 
+## Données nécessaires d'un autre addon
+
+Un autre addon (ou le code du site) peut ajouter ses propres données nécessaires à celles du
+site, par exemple la mémoire des pop-ups de Foorintodev Popups. Elles sont alors décrites dans
+la liste des cookies, jamais signalées par la détection et jamais effacées au refus. Ajouter
+une donnée ne redemande pas l'accord aux visiteurs. À réserver à ce qui sert vraiment le
+visiteur, sans mesure d'audience ni publicité.
+
+```php
+// boot() d'un ServiceProvider
+if (class_exists(\Foorintodev\CookieConsent\Necessary::class)) {
+    app(\Foorintodev\CookieConsent\Necessary::class)->add(fn (string $lang) => [[
+        'name' => 'mon-addon',        // nom du cookie ou de la clé de stockage
+        'storage' => 'local',         // cookie, local ou session
+        'duration' => '…',            // durée lisible, dans la langue $lang
+        'purpose' => '…',             // à quoi elle sert, dans la langue $lang
+    ]]);
+}
+```
+
 ## Cache statique
 
 Le bandeau et la liste sont écrits dans chaque page. Quand le global « Cookies » est
@@ -217,6 +237,7 @@ qu'à la remise en cache suivante). Sur un site qui gère déjà lui-même ce ca
 ## Code
 
 `src/Settings.php` (réglages d'un site), `src/SettingsBlueprint.php` (blueprint du global),
+`src/Necessary.php` (données nécessaires déclarées par d'autres addons),
 `src/Services/` (catalogue, un fichier par type dans `Types/`), `src/Banner.php` et
 `src/CookieList.php` (rendu), `src/Detection/`, `resources/dist/` (JavaScript et CSS du
 navigateur, sans compilation).

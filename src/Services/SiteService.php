@@ -2,6 +2,7 @@
 
 namespace Foorintodev\CookieConsent\Services;
 
+use Foorintodev\CookieConsent\Necessary;
 use Foorintodev\CookieConsent\Support\Duration;
 use Foorintodev\CookieConsent\Support\Lang;
 
@@ -9,6 +10,7 @@ use Foorintodev\CookieConsent\Support\Lang;
  * Les données nécessaires du site lui-même, toujours listées dans « Nécessaires » :
  * le choix de cookies (stockage local) et, dès qu'un formulaire est envoyé,
  * le cookie de session de Laravel et XSRF-TOKEN. Noms et durées lus dans la config.
+ * Puis ce que d'autres addons déclarent (voir Necessary).
  */
 final class SiteService
 {
@@ -33,6 +35,7 @@ final class SiteService
                 ),
                 new Cookie((string) config('session.cookie'), $sessionDuration, Lang::get('services.site.session', $lang)),
                 new Cookie('XSRF-TOKEN', $sessionDuration, Lang::get('services.site.xsrf', $lang)),
+                ...app(Necessary::class)->cookies($lang),
             ],
         );
     }
